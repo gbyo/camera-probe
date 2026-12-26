@@ -1,0 +1,22 @@
+name: CameraProbe
+options:
+  bundleIdPrefix: io.github.gbyo
+  deploymentTarget: { macOS: "26.0" }
+packages:
+  CameraProbeKit: { path: CameraProbeKit }
+targets:
+  CameraProbe:
+    type: application
+    platform: macOS
+    sources: [CameraProbe]
+    dependencies: [{ package: CameraProbeKit }]
+    settings:
+      base:
+        PRODUCT_NAME: Camera Probe
+        SWIFT_VERSION: "6.0"
+        MARKETING_VERSION: "1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.photography
+        CODE_SIGN_STYLE: Manual
+        CODE_SIGN_IDENTITY: "-"
