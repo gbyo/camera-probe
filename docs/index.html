@@ -24,7 +24,7 @@
 <main>
   <h1>Camera Probe</h1>
   <p>Camera Probe is a Mac app that displays information from a camera connected by USB. It can show the shutter count, battery level, clock, lens, memory cards and camera settings.</p>
-  <p><a href="https://github.com/gbyo/camera-probe">Source code on GitHub</a></p>
+  <p><a href="https://github.com/gbyo/camera-probe/releases/latest">Download</a> · <a href="https://github.com/gbyo/camera-probe">Source code on GitHub</a></p>
 
   <h2>Features</h2>
   <ul>
@@ -49,8 +49,17 @@
     <tr><td>Other</td><td>Usually not available</td></tr>
   </table></div>
 
+  <h2>Installing</h2>
+  <p>Requires macOS 26 or later.</p>
+  <ol>
+    <li>Download the zip file from the <a href="https://github.com/gbyo/camera-probe/releases/latest">latest release</a> and open it.</li>
+    <li>Move Camera Probe to the Applications folder.</li>
+    <li>Open it. macOS blocks it the first time because the app is not notarized by Apple.</li>
+    <li>Open System Settings &gt; Privacy &amp; Security, scroll down and click Open Anyway.</li>
+  </ol>
+
   <h2>Building</h2>
-  <p>Requires macOS 26 and Xcode 26 or later. There is no prebuilt download.</p>
+  <p>Requires macOS 26 and Xcode 26 or later.</p>
 <pre>git clone https://github.com/gbyo/camera-probe.git
 cd camera-probe
 open CameraProbe.xcodeproj</pre>

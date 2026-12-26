@@ -21,6 +21,15 @@ completed a reading from a real camera.
 | Sony | Photo file, on some models. Settings require the PC Remote USB mode. |
 | Other | Usually not available |
 
+## Installing
+
+Requires macOS 26 or later.
+
+1. Download the zip file from the [latest release](https://github.com/gbyo/camera-probe/releases/latest) and open it.
+2. Move Camera Probe to the Applications folder.
+3. Open it. macOS blocks it the first time because the app is not notarized by Apple.
+4. Open System Settings > Privacy & Security, scroll down and click Open Anyway.
+
 ## Building
 
 Requires macOS 26 and Xcode 26 or later. Open `CameraProbe.xcodeproj` and run it.
