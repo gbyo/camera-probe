@@ -28,7 +28,7 @@ final class CameraItem: Identifiable {
     var subtitle: String {
         switch state {
         case .reading(let step): step + "…"
-        case .failed: "Couldn't read"
+        case .failed: "Unable to read"
         case .idle, .done:
             if let c = report?.counters.first { "\(c.valueText) shots" }
             else { switch source { case .usb: "USB"; case .simulated: "Simulated"; case .photo: "From a photo" } }
@@ -57,7 +57,7 @@ final class CameraItem: Identifiable {
         switch source {
         case .usb(let camera):
             guard camera.speaksPTP else {
-                throw PTPError.transport("This device only shares files, not camera details. Drop one of its photos onto the window instead.")
+                throw PTPError.transport("This device does not support camera commands. Drag in one of its photos instead.")
             }
             try await camera.open()
             let listing = Task {
@@ -71,8 +71,8 @@ final class CameraItem: Identifiable {
         case .simulated(let camera):
             return try await Probe(transport: camera, usbVendor: camera.usbVendor, options: options, progress: progress).run()
         case .photo(let url):
-            guard let tool = ExifTool() else { throw PTPError.transport("Reading photos needs exiftool, which isn't installed.") }
-            guard let details = await tool.read(file: url) else { throw PTPError.transport("No camera details were found in this file.") }
+            guard let tool = ExifTool() else { throw PTPError.transport("ExifTool is required to read photos and is not installed.") }
+            guard let details = await tool.read(file: url) else { throw PTPError.transport("No camera information found in this file.") }
             func tag(_ t: String) -> String { details.first { $0.tag == t }?.value ?? "" }
             var r = CameraReport()
             r.brand = Brand(usbVendor: 0, manufacturer: tag("Make"))
@@ -85,7 +85,7 @@ final class CameraItem: Identifiable {
             r.counters = Counter.fromPhoto(details).map {
                 var c = $0; c.source = c.source.replacingOccurrences(of: "Latest photo", with: "This photo"); return c
             }
-            if r.counters.isEmpty { r.notes = ["This photo doesn't contain a shutter count. Edited or exported copies lose it, so use an original from the card."] }
+            if r.counters.isEmpty { r.notes = ["This photo does not contain a shutter count. Edited and exported files often have it removed."] }
             return r
         }
     }

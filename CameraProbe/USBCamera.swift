@@ -29,7 +29,7 @@ final class USBCamera: NSObject, PTPTransport {
         try await withCheckedThrowingContinuation { (c: CheckedContinuation<Void, any Error>) in
             hop.value.requestOpenSession(options: nil) { @Sendable error in
                 if let error {
-                    c.resume(throwing: PTPError.transport("Couldn't connect: \(error.localizedDescription). Quit other camera apps and try again."))
+                    c.resume(throwing: PTPError.transport("Unable to connect: \(error.localizedDescription). Quit other camera apps and try again."))
                 } else { c.resume() }
             }
         }

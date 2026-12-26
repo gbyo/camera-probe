@@ -1,46 +1,52 @@
 # Camera Probe
 
-A small Mac app that shows what your camera reports over USB: shutter count, battery, clock, lens, cards and settings.
+Camera Probe is a Mac app that displays information from a camera connected by USB. It can show the shutter count,
+battery level, clock, lens, memory cards and camera settings.
 
-It only reads. Every command is checked against a short list of read-only ones before it reaches the camera
-([`Transport.swift`](CameraProbeKit/Sources/CameraProbeKit/Transport.swift)), and nothing leaves your Mac.
+The app does not change camera settings or files. Commands are limited to the list in
+[`Transport.swift`](CameraProbeKit/Sources/CameraProbeKit/Transport.swift). It does not use the network.
 
 ## Status
 
-Early version. It has been tested with simulated Canon, Fujifilm, Nikon and Sony cameras, but no complete reading from a real camera has been confirmed yet. The table shows what it is built to read.
+This is an early version. It has been tested with simulated Canon, Fujifilm, Nikon and Sony cameras. It has not yet
+completed a reading from a real camera.
 
-| Brand | Where the shutter count comes from |
+## Shutter count support
+
+| Brand | Source |
 |---|---|
-| Canon EOS | The camera. Newer bodies round up to the next 1,000. |
-| Fujifilm | The camera, on models that share it. |
-| Nikon, Pentax | The latest photo on the card. |
-| Sony | A photo, on models that write it there. Settings need USB mode "PC Remote". |
-| Others | Usually none, but settings and battery may still show. |
+| Canon EOS | Camera. Newer models round up to the next 1,000. |
+| Fujifilm | Camera, on some models |
+| Nikon, Pentax | Latest photo on the card |
+| Sony | Photo file, on some models. Settings require the PC Remote USB mode. |
+| Other | Usually not available |
 
-## Build
+## Building
 
-Needs macOS 26 or later and Xcode 26 or later. Open `CameraProbe.xcodeproj` and press Run.
-To read counts from photos, install [ExifTool](https://exiftool.org) (`brew install exiftool`).
+Requires macOS 26 and Xcode 26 or later. Open `CameraProbe.xcodeproj` and run it.
+Reading photo files also requires [ExifTool](https://exiftool.org) (`brew install exiftool`).
 
-## Use
+## Usage
 
-1. Turn the camera's Wi-Fi off and quit other camera apps. EOS Utility opens by itself and locks Canon cameras.
-2. Connect it with a USB data cable and switch it on.
-3. Wait. macOS lists the whole card before it lets any app talk to the camera, which can take minutes on a full card.
-   Taking the card out first avoids that.
+1. Turn off Wi-Fi on the camera.
+2. Quit other camera apps, including EOS Utility, which opens automatically when a Canon camera is connected.
+3. Connect the camera by USB and turn it on.
 
-You can also drop an original photo onto the window. **Deep Read** asks Canon cameras for every setting they
-support, such as error and lens history.
+macOS lists the contents of the memory card before apps can use the camera. This can take several minutes with a full
+card. It is faster with the card removed.
 
-Exported reports contain the camera's serial number and any owner name stored in it. Remove those before sharing one.
+Original photo files can be dragged onto the window. Deep Read requests all supported settings from Canon cameras,
+including error and lens history.
 
-## Develop
+Exported reports include the camera's serial number and the owner name, if one is set.
 
-- `CameraProbeKit` holds the camera protocol, decoding and simulated cameras. Test it with `cd CameraProbeKit && swift test`.
-- `CameraProbe` is the SwiftUI app. Launch it with `-demo` to use the simulated cameras.
-- The Xcode project is generated from `project.yml` with `xcodegen`.
+## Development
 
-## Licence
+- `CameraProbeKit`: camera protocol, decoding and simulated cameras. Run `swift test` in this folder.
+- `CameraProbe`: SwiftUI app. Use the `-demo` launch argument for simulated cameras.
+- `project.yml`: XcodeGen project definition.
 
-LGPL 2.1 or later, see [LICENSE](LICENSE). Property names come from
-[libgphoto2](https://github.com/gphoto/libgphoto2). Not affiliated with any camera maker.
+## License
+
+LGPL 2.1 or later. See [LICENSE](LICENSE). Property names are from [libgphoto2](https://github.com/gphoto/libgphoto2).
+Not affiliated with any camera manufacturer.

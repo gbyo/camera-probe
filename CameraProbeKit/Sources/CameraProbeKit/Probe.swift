@@ -28,7 +28,7 @@ public struct Probe: Sendable {
     public func run() async throws -> CameraReport {
         progress("Identifying the camera")
         let first = try await gate.send(PTPCommand(0x1001), brand: .other)
-        guard first.isOK else { throw PTPError.transport("The camera refused to identify itself (\(hex(first.code))).") }
+        guard first.isOK else { throw PTPError.transport("The camera returned an error when identified (\(hex(first.code))).") }
         let info = try DeviceInfo(first.data)
 
         var report = CameraReport()
@@ -53,7 +53,7 @@ public struct Probe: Sendable {
                 try await readPhoto(info, &report)
             }
         } catch {
-            report.notes.append("Stopped early: \(error.localizedDescription)")
+            report.notes.append("Reading incomplete: \(error.localizedDescription)")
         }
         if report.counters.isEmpty { report.notes.append(Self.noCounterNote(report.brand)) }
         report.properties.sort { $0.code < $1.code }
@@ -63,10 +63,10 @@ public struct Probe: Sendable {
 
     static func noCounterNote(_ brand: Brand) -> String {
         switch brand {
-        case .nikon, .pentax: "No shutter count found. This brand writes it into each photo, so take one and read again."
-        case .sony: "No shutter count found. Many Sony cameras write it into each photo: set USB mode to MTP, or drop in a photo straight from the card."
-        case .panasonic, .olympus: "No shutter count found. This brand usually shows it only in a hidden service menu on the camera."
-        default: "This camera didn't report a shutter count."
+        case .nikon, .pentax: "No shutter count found. On this brand it is read from the latest photo on the card."
+        case .sony: "No shutter count found. Many Sony cameras store it in photos. Set USB mode to MTP, or drag in an original photo."
+        case .panasonic, .olympus: "No shutter count found. On this brand it is usually only available in the camera's service menu."
+        default: "No shutter count reported."
         }
     }
 
@@ -104,7 +104,7 @@ public struct Probe: Sendable {
             codes += [0xD153, 0xD154, 0xD155, 0xD242, 0xD310, 0xD36A, 0xD36B, 0xD36D]
         }
         guard info.operations.contains(0x1014) else {
-            report.notes.append("This camera doesn't offer its settings over USB.")
+            report.notes.append("Settings are not available over USB on this camera.")
             return
         }
         var seen = Set<UInt16>()
@@ -184,7 +184,7 @@ public struct Probe: Sendable {
         }
         await restoreCanon(remote: remote)
         apply(values, options, &report)
-        if values.isEmpty { report.notes.append("The camera didn't share its settings. Check that it isn't connected to EOS Utility.") }
+        if values.isEmpty { report.notes.append("No settings received. Make sure EOS Utility is not running.") }
     }
 
     private func restoreCanon(remote: Bool) async {
@@ -269,7 +269,7 @@ public struct Probe: Sendable {
                 } else {
                     value = "≤ \(c.low.formatted()) and ≤ \(c.high.formatted())"
                     report.counters += [counter("Mechanical shutter", c.low), counter("All releases", c.high)]
-                    report.notes.append("Canon sends two counters without labels. The smaller is shown as mechanical because total releases can't be lower.")
+                    report.notes.append("Canon reports two unlabeled counts. The lower one is assumed to be the mechanical shutter.")
                 }
             }
             report.properties.append(PropertyRecord(
@@ -289,13 +289,13 @@ public struct Probe: Sendable {
         }
         _ = try await ask(0x9201, [3, 0, 0], .sony)
         guard let data = try await ask(0x9209, [], .sony), data.count > 8 else {
-            report.notes.append("The camera didn't share its settings. Set its USB mode to PC Remote.")
+            report.notes.append("No settings received. Set USB mode to PC Remote.")
             return
         }
         var r = ByteReader(data, at: 8)
         while r.remaining > 6 {
             guard let p = try? PropertyDescription(&r, sony: true) else {
-                report.notes.append("Some settings use a format this app doesn't know yet, so the list is incomplete.")
+                report.notes.append("Some settings are in an unsupported format and are not listed.")
                 break
             }
             add(p, &report)
@@ -307,7 +307,7 @@ public struct Probe: Sendable {
     private func readPhoto(_ info: DeviceInfo, _ report: inout CameraReport) async throws {
         guard [0x1007, 0x1008, 0x101B].allSatisfy(info.operations.contains) else { return }
         guard let photoReader else {
-            report.notes.append("Install exiftool to also read what the camera writes into photos.")
+            report.notes.append("ExifTool is not installed, so the latest photo was not read.")
             return
         }
         guard let data = try await ask(0x1007, [0xFFFF_FFFF, 0, 0], report.brand) else { return }

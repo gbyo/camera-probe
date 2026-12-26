@@ -48,7 +48,7 @@ public struct PTPReply: Sendable, Equatable {
         let response: Data, payload: Data
         if isResponse(b) { (response, payload) = (b, a) }
         else if isResponse(a) { (response, payload) = (a, b) }
-        else { throw PTPError.transport("The camera's answer to \(hex(operation)) could not be read.") }
+        else { throw PTPError.transport("Invalid response to command \(hex(operation)).") }
         code = header(response)!.code
         if payload.count >= 12, let h = header(payload), h.type == 2, h.code == operation,
            Int(h.length) == payload.count {

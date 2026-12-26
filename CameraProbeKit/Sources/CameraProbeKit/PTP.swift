@@ -10,10 +10,10 @@ public enum PTPError: Error, LocalizedError, Equatable {
 
     public var errorDescription: String? {
         switch self {
-        case .truncated: "The camera sent less data than expected."
+        case .truncated: "Incomplete data received from the camera."
         case .unsupportedType(let t): "Unknown data type \(hex(t))."
-        case .blocked(let why): "Blocked by the read-only check: \(why)"
-        case .timeout(let op): "The camera stopped answering (command \(hex(op))). Turn it off and on, then try again."
+        case .blocked(let why): "Command blocked: \(why)"
+        case .timeout(let op): "No response from the camera (command \(hex(op))). Turn it off and on, then try again."
         case .disconnected: "The camera was disconnected."
         case .transport(let message): message
         }

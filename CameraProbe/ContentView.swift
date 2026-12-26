@@ -13,7 +13,7 @@ private struct BusyAppNote: View {
                     && Self.makers.contains { app.bundleIdentifier?.lowercased().hasPrefix($0) == true }
             }.compactMap(\.localizedName)).sorted()
             if !names.isEmpty {
-                Label("Another app may be holding the camera. Quit \(names.formatted()), then reconnect the camera.",
+                Label("\(names.formatted()) may be using the camera. Quit and reconnect the camera.",
                       systemImage: "exclamationmark.triangle.fill")
                     .foregroundStyle(.orange).multilineTextAlignment(.center).frame(maxWidth: 420)
             }
@@ -44,7 +44,7 @@ struct ContentView: View {
                 ContentUnavailableView {
                     Label("No Camera Connected", systemImage: "camera.badge.ellipsis")
                 } description: {
-                    Text("Turn the camera's Wi-Fi off, connect it with a USB data cable and switch it on. You can also drop in an original photo.")
+                    Text("Turn off Wi-Fi on the camera, connect it by USB and turn it on. You can also drag in an original photo.")
                 } actions: { BusyAppNote() }
             }
         }
@@ -76,7 +76,7 @@ struct CameraView: View {
                 ReportView(report: report)
             } else if case .failed(let message) = item.state {
                 ContentUnavailableView {
-                    Label("Couldn't Read This Camera", systemImage: "exclamationmark.triangle")
+                    Label("Unable to Read Camera", systemImage: "exclamationmark.triangle")
                 } description: { Text(message) } actions: {
                     BusyAppNote()
                     Button("Try Again") { store.read(item) }.buttonStyle(.glassProminent)
@@ -85,7 +85,7 @@ struct CameraView: View {
                 VStack(spacing: 12) {
                     ProgressView(item.subtitle)
                     if case .usb = item.source {
-                        Text("A full card can take a few minutes. To skip the wait, switch the camera off, take the card out and connect again.")
+                        Text("This can take several minutes with a full card. It is faster with the card removed.")
                             .font(.callout).foregroundStyle(.secondary).multilineTextAlignment(.center).frame(maxWidth: 380)
                         BusyAppNote()
                     }
@@ -98,7 +98,7 @@ struct CameraView: View {
         .toolbar {
             ToolbarItem {
                 Toggle("Deep Read", systemImage: "waveform.path.ecg.magnifyingglass", isOn: $store.deepRead)
-                    .help("Also ask Canon cameras for every setting they support, such as error and lens history")
+                    .help("Request all supported settings from Canon cameras, including error and lens history")
             }
             ToolbarItem {
                 Button("Read Again", systemImage: "arrow.clockwise") { store.read(item) }
@@ -110,7 +110,7 @@ struct CameraView: View {
                     exporting = (try? item.report?.json()).map(ReportFile.init)
                 }
                 .disabled(item.report == nil)
-                .help("Save everything as a JSON file. It includes the serial number.")
+                .help("Save the report as JSON. The file includes the serial number.")
             }
         }
         .fileExporter(isPresented: Binding { exporting != nil } set: { if !$0 { exporting = nil } },

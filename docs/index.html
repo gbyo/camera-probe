@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Camera Probe</title>
-<meta name="description" content="A small, open-source Mac app that shows what your camera reports over USB, including its shutter count.">
+<meta name="description" content="Mac app that displays shutter count, battery, lens and settings from a USB camera.">
 <style>
   :root { color-scheme: light dark; --bg: #fff; --fg: #1c1e21; --dim: #5c636b; --line: #dfe2e6; --code: #f4f5f7; --link: #0b62c4; }
   @media (prefers-color-scheme: dark) { :root { --bg: #15171a; --fg: #e8eaed; --dim: #9ba3ac; --line: #2e3238; --code: #1f2226; --link: #7ab4f5; } }
@@ -12,7 +12,6 @@
   main { max-width: 42rem; margin: 0 auto; padding: 4rem 1.25rem; }
   h1 { font-size: 2.2rem; line-height: 1.2; margin: 0 0 .5rem; }
   h2 { font-size: 1.25rem; margin: 2.5rem 0 .5rem; }
-  .lead { font-size: 1.15rem; color: var(--dim); margin: 0 0 1.5rem; }
   a { color: var(--link); }
   pre { background: var(--code); border: 1px solid var(--line); border-radius: 8px; padding: .9rem 1rem; overflow-x: auto; font-size: .88rem; }
   .scroll { overflow-x: auto; }
@@ -24,40 +23,43 @@
 <body>
 <main>
   <h1>Camera Probe</h1>
-  <p class="lead">A small Mac app that shows what your camera reports over USB: shutter count, battery, clock, lens, cards and settings.</p>
-  <p><a href="https://github.com/gbyo/camera-probe">View the code on GitHub</a></p>
+  <p>Camera Probe is a Mac app that displays information from a camera connected by USB. It can show the shutter count, battery level, clock, lens, memory cards and camera settings.</p>
+  <p><a href="https://github.com/gbyo/camera-probe">Source code on GitHub</a></p>
 
-  <h2>What it does</h2>
+  <h2>Features</h2>
   <ul>
-    <li>Reads the shutter count where the camera shares one.</li>
-    <li>Tells you how far the camera's clock is from your Mac's.</li>
-    <li>Lists every setting the camera reports, with search and JSON export.</li>
-    <li>Reads camera details from an original photo you drop on the window.</li>
+    <li>Shutter count, on cameras that provide it</li>
+    <li>Difference between the camera clock and the Mac clock</li>
+    <li>Searchable list of camera settings</li>
+    <li>JSON export</li>
+    <li>Camera information from original photo files</li>
   </ul>
-  <p>It only reads. Every command is checked against a short list of read-only ones, and nothing leaves your Mac.</p>
+  <p>The app does not change camera settings or files. It does not use the network.</p>
 
-  <h2>Cameras</h2>
-  <p>Early version. It has been tested with simulated Canon, Fujifilm, Nikon and Sony cameras, but no complete reading from a real camera has been confirmed yet. The table shows what it is built to read.</p>
+  <h2>Status</h2>
+  <p>This is an early version. It has been tested with simulated Canon, Fujifilm, Nikon and Sony cameras. It has not yet completed a reading from a real camera.</p>
+
+  <h2>Shutter count support</h2>
   <div class="scroll"><table>
-    <tr><th>Brand</th><th>Where the shutter count comes from</th></tr>
-    <tr><td>Canon EOS</td><td>The camera. Newer bodies round up to the next 1,000.</td></tr>
-    <tr><td>Fujifilm</td><td>The camera, on models that share it.</td></tr>
-    <tr><td>Nikon, Pentax</td><td>The latest photo on the card.</td></tr>
-    <tr><td>Sony</td><td>A photo, on models that write it there.</td></tr>
-    <tr><td>Others</td><td>Usually none, but settings and battery may still show.</td></tr>
+    <tr><th>Brand</th><th>Source</th></tr>
+    <tr><td>Canon EOS</td><td>Camera. Newer models round up to the next 1,000.</td></tr>
+    <tr><td>Fujifilm</td><td>Camera, on some models</td></tr>
+    <tr><td>Nikon, Pentax</td><td>Latest photo on the card</td></tr>
+    <tr><td>Sony</td><td>Photo file, on some models</td></tr>
+    <tr><td>Other</td><td>Usually not available</td></tr>
   </table></div>
 
-  <h2>Build it</h2>
-  <p>You need macOS 26 or later and Xcode 26 or later. There is no ready-made download yet.</p>
+  <h2>Building</h2>
+  <p>Requires macOS 26 and Xcode 26 or later. There is no prebuilt download.</p>
 <pre>git clone https://github.com/gbyo/camera-probe.git
 cd camera-probe
 open CameraProbe.xcodeproj</pre>
-  <p>Press Run in Xcode. To read counts from photos, also install <a href="https://exiftool.org">ExifTool</a>.</p>
+  <p>Run the project in Xcode. Reading photo files also requires <a href="https://exiftool.org">ExifTool</a>.</p>
 
-  <h2>Help out</h2>
-  <p>Tried it with your camera? <a href="https://github.com/gbyo/camera-probe/issues">Open an issue</a> with the model and what worked. Remove the serial number and owner name from any report you attach.</p>
+  <h2>Reporting problems</h2>
+  <p>Use <a href="https://github.com/gbyo/camera-probe/issues">GitHub issues</a> and include the camera model. Remove the serial number and owner name from exported reports before attaching them.</p>
 
-  <footer>Free software under the <a href="https://github.com/gbyo/camera-probe/blob/main/LICENSE">LGPL 2.1 or later</a>. Property names come from <a href="https://github.com/gphoto/libgphoto2">libgphoto2</a>. Not affiliated with any camera maker.</footer>
+  <footer>License: <a href="https://github.com/gbyo/camera-probe/blob/main/LICENSE">LGPL 2.1 or later</a>. Property names are from <a href="https://github.com/gphoto/libgphoto2">libgphoto2</a>. Not affiliated with any camera manufacturer.</footer>
 </main>
 </body>
 </html>

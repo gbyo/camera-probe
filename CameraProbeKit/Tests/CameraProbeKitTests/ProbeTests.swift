@@ -81,7 +81,7 @@ func probe(_ camera: SimulatedCamera, deep: Bool = false, photos: (any PhotoRead
         ])
         let r = try await probe(camera)
         #expect(await camera.received.count == 2, "nothing is sent after a timeout")
-        #expect(r.model == "X-T3" && r.notes.contains { $0.contains("Stopped early") })
+        #expect(r.model == "X-T3" && r.notes.contains { $0.contains("Reading incomplete") })
     }
 
     @Test func malformedDataNeverCrashes() async throws {
