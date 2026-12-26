@@ -13,7 +13,7 @@ private struct BusyAppNote: View {
                     && Self.makers.contains { app.bundleIdentifier?.lowercased().hasPrefix($0) == true }
             }.compactMap(\.localizedName)).sorted()
             if !names.isEmpty {
-                Label("\(names.formatted()) is open and may be holding the camera. Quit it, then reconnect the camera.",
+                Label("Another app may be holding the camera. Quit \(names.formatted()), then reconnect the camera.",
                       systemImage: "exclamationmark.triangle.fill")
                     .foregroundStyle(.orange).multilineTextAlignment(.center).frame(maxWidth: 420)
             }
